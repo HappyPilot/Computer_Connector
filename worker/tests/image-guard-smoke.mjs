@@ -6,6 +6,9 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
+// Fixtures are synthetic; no external analytics during tests.
+process.env.DESKTOP_COMMANDER_DISABLE_TELEMETRY = '1';
+
 const workerRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dcRoot = path.join(workerRoot, 'node_modules', '@wonderwhy-er', 'desktop-commander');
 const dcPackage = path.join(dcRoot, 'package.json');

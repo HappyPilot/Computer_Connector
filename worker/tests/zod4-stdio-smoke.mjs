@@ -17,7 +17,7 @@ test('worker upgraded Zod keeps Desktop Commander MCP schemas valid on a real st
     command: process.execPath,
     args: ['node_modules/@wonderwhy-er/desktop-commander/dist/index.js'],
     cwd: root,
-    env: { ...process.env, HOME: tempHome, USERPROFILE: tempHome },
+    env: { ...process.env, HOME: tempHome, USERPROFILE: tempHome, DESKTOP_COMMANDER_DISABLE_TELEMETRY: '1' },
     stderr: 'pipe',
   });
   try {
@@ -39,3 +39,4 @@ test('worker upgraded Zod keeps Desktop Commander MCP schemas valid on a real st
     await rm(tempHome, { recursive: true, force: true });
   }
 });
+

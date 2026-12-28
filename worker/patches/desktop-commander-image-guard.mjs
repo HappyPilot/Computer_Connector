@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -11,13 +12,28 @@ const pkgPath = path.join(dcRoot, 'package.json');
 
 if (!fs.existsSync(pkgPath)) throw new Error(`Desktop Commander is not installed at ${dcRoot}.`);
 const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf8'));
-if (pkg.version !== '0.3.1') {
-  throw new Error(`Refusing to patch unsupported Desktop Commander ${pkg.version}; expected 0.3.1.`);
+if (!['0.3.1', '0.3.9'].includes(pkg.version)) {
+  throw new Error(`Refusing to patch unsupported Desktop Commander ${pkg.version}; expected reviewed 0.3.1 or 0.3.9.`);
 }
 
 const imageFile = path.join(dcRoot, 'dist', 'utils', 'files', 'image.js');
 const factoryFile = path.join(dcRoot, 'dist', 'utils', 'files', 'factory.js');
 const stdioFile = path.join(dcRoot, 'dist', 'custom-stdio.js');
+// The 0.3.9 originals of these three files are byte-identical to 0.3.1.
+// Check every file before writing any, accepting only the exact reviewed
+// pristine or previously guarded byte sequence.
+if (pkg.version === '0.3.9') {
+  const hashes = [
+    [imageFile, '4882105f20bc8838d94e205e7a8fc1f2ef55eef8c09035911031fa935bb40395', '494a557e1ed565526df8cbb08c2361f80b44037d439802df68cc791f2717db86'],
+    [factoryFile, 'e1656e100e7387e3a599fdc98d679af600ae9244cb713f61360c0c678dfde354', '994f7422f9405b23fd67b020f57e044e0dd568dcda3867577611cca172c00386'],
+    [stdioFile, '1601e3fc9473504833ac56ccd6bbc8fe75fc8abd19dc17b3dc99b7c0bb4a3808', 'ac0a89f0093c071aa465c73af1cc1d5486e66a08ccf8bbbacc13b65657ef863f'],
+  ];
+  for (const [file, ...allowed] of hashes) {
+    const digest = createHash('sha256').update(fs.readFileSync(file)).digest('hex');
+    if (!allowed.includes(digest)) throw new Error('Desktop Commander 0.3.9 guard source differs: ' + path.basename(file));
+  }
+}
+
 
 const imageSource = `/** WCM_IMAGE_GUARD_V2 */
 import fs from "fs/promises";
